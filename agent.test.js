@@ -41,12 +41,19 @@ test(
       authorization: "Bearer fixture",
       "content-type": "application/json",
     };
-    const call = (path, method = "GET", data, extra = {}) =>
-      fetch(url + "/api/v1" + path, {
-        method,
-        headers: { ...headers, ...extra },
-        body: JSON.stringify(data),
-      });
+    // Page audits can outlast an idle socket in the test client's connection pool.
+    const call = async (path, method = "GET", data, extra = {}) => {
+      try {
+        const response = await fetch(url + "/api/v1" + path, {
+          method,
+          headers: { ...headers, connection: "close", ...extra },
+          body: JSON.stringify(data),
+        });
+        return { status: response.status, body: await response.json() };
+      } catch (cause) {
+        throw new Error(method + " " + path + " failed", { cause });
+      }
+    };
     assert.equal(
       (await call("/health", "GET", undefined, { authorization: "" })).status,
       401,
@@ -62,27 +69,27 @@ test(
     assert.equal((await call("/audit", "POST", {})).status, 400);
     const sync = await call("/audit", "POST", { ...body, site: false });
     assert.equal(sync.status, 200);
-    const result = await sync.json();
+    const result = sync.body;
     assert.ok(result.passed);
     assert.ok(Number.isFinite(result.devices.mobile.scores.seo));
     assert.equal(result.report, undefined);
     const start = await call("/jobs", "POST", { ...body, full: true });
     assert.equal(start.status, 202);
-    const { id } = await start.json();
+    const { id } = start.body;
     assert.equal((await call("/jobs", "POST", body)).status, 409);
     let job;
     do {
       await sleep(350);
-      job = await (await call("/jobs/" + id)).json();
+      job = (await call("/jobs/" + id)).body;
     } while (job.status === "running");
     assert.equal(job.status, "completed", job.error);
     assert.equal(job.result.crawl.visited, 3);
     assert.equal(job.result.passed, false);
     assert.equal(job.result.report.results.mobile.html, undefined);
-    const second = await (await call("/jobs", "POST", body)).json();
+    const second = (await call("/jobs", "POST", body)).body;
     assert.equal((await call("/jobs/" + second.id, "DELETE")).status, 200);
     assert.equal((await call("/jobs/" + second.id)).status, 404);
-    while ((await (await call("/health")).json()).busy) await sleep(200);
+    while ((await call("/health")).body.busy) await sleep(200);
   },
 );
 test("agent CLI works outside the project", { timeout: 60000 }, async (t) => {
