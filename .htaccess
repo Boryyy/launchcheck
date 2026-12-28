@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex index.php
+Require local
+<FilesMatch "^(?!index\.php$).+">
+ Require all denied
+</FilesMatch>

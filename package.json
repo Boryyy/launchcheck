@@ -1,0 +1,24 @@
+{
+  "name": "launchcheck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "agent": "node agent.js",
+    "test": "node --test",
+    "check": "node check.js",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "6.0.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "node-forge": "1.5.0",
+    "puppeteer-core": "26.3.0",
+    "robots-parser": "3.1.2"
+  },
+  "description": "Local Lighthouse audits with production domain simulation and crawler checks",
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

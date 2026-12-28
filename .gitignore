@@ -1,0 +1,35 @@
+# Dependencies and local tooling
+node_modules/
+.npm/
+.cache/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Generated audit data
+launchcheck*.json
+launchcheck*.csv
+launchcheck-*.html
+*.report.html
+*.report.json
+reports/
+.lighthouseci/
+chrome-profile*/
+
+# Editors and OS metadata
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
