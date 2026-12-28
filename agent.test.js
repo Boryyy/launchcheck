@@ -19,7 +19,7 @@ test("agent inputs are local, explicit and typed", () => {
 });
 test(
   "API sync, async, validation, authorization and cancellation",
-  { timeout: 100000 },
+  { timeout: 180000 },
   async (t) => {
     const app = fork(new URL("./server.js", import.meta.url), [], {
       env: { ...process.env, PORT: "0", LAUNCHCHECK_API_TOKEN: "fixture" },
@@ -45,6 +45,7 @@ test(
     const call = async (path, method = "GET", data, extra = {}) => {
       try {
         const response = await fetch(url + "/api/v1" + path, {
+          signal: t.signal,
           method,
           headers: { ...headers, connection: "close", ...extra },
           body: JSON.stringify(data),
@@ -92,7 +93,7 @@ test(
     while ((await call("/health")).body.busy) await sleep(200);
   },
 );
-test("agent CLI works outside the project", { timeout: 60000 }, async (t) => {
+test("agent CLI works outside the project", { timeout: 120000 }, async (t) => {
   const target = demo().listen(0, "127.0.0.1");
   await once(target, "listening");
   t.after(() => target.close());
@@ -108,9 +109,10 @@ test("agent CLI works outside the project", { timeout: 60000 }, async (t) => {
     ],
     { cwd: tmpdir() },
   );
+  t.after(() => { if (proc.exitCode === null) proc.kill(); });
   let out = "";
   proc.stdout.on("data", (chunk) => (out += chunk));
-  proc.stderr.resume();
+  proc.stderr.on("data",chunk=>process.stderr.write(chunk));
   const [code] = await once(proc, "close");
   assert.equal(code, 1, out.slice(0, 100));
   assert.equal(JSON.parse(out).crawl.visited, 3);

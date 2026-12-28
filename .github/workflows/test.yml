@@ -17,5 +17,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Select installed Chrome on macOS
+        if: runner.os == 'macOS'
+        run: |
+          chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          "$chrome" --version
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      - run: npm test -- --test-concurrency=1
       - run: npm run smoke
